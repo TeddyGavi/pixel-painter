@@ -29,7 +29,6 @@
 #include "render.h"      // MENU_ROW_H, DISPLAY_*: touch scrolls in menu rows
 #include <math.h>
 #include <stdlib.h>
-#include <string.h>
 #include "driver/pulse_cnt.h"
 #include "driver/gpio.h"
 #include "freertos/FreeRTOS.h"
@@ -73,9 +72,6 @@ static void serial_task(void *arg);
 // full 5 ms poll for its 10k/10nF filter to settle after each phase change.
 #ifndef PIN_DPAD_COM
 #define PIN_DPAD_COM (-1)
-#endif
-#ifndef DPAD_SCAN_LOG
-#define DPAD_SCAN_LOG 0  // 1: log a pairwise connectivity scan of the D-pad lines (bring-up)
 #endif
 static bool s_com_released;  // COM phase: false = driven low, true = released
 
@@ -308,35 +304,6 @@ static ladder_t ladder_read(void)
            mv < 1925 ? L_LEFT : mv < 2750 ? L_RIGHT : L_NONE;
 }
 
-#if PIN_DPAD_COM >= 0 && DPAD_SCAN_LOG
-#include "esp_rom_sys.h"
-// Bring-up aid: pull each D-pad line low in turn and log which others follow
-// (a line already low with nothing driven is tied to GND). Logged on change.
-static void dpad_scan(void)
-{
-    static const int P[5] = { PIN_DPAD_COM, PIN_DPAD_UP, PIN_DPAD_LEFT, PIN_DPAD_RIGHT, PIN_DPAD_CENTER };
-    static char last[200];
-    char buf[200]; int n = 0; buf[0] = 0;
-    gpio_set_level(PIN_DPAD_COM, 1);
-    esp_rom_delay_us(1500);
-    for (int i = 0; i < 5; i++)
-        if (!gpio_get_level(P[i])) n += snprintf(buf + n, sizeof buf - n, "GPIO%d~GND ", P[i]);
-    for (int i = 0; i < 5; i++) {
-        if (i > 0) gpio_set_direction(P[i], GPIO_MODE_INPUT_OUTPUT_OD);
-        gpio_set_level(P[i], 0);
-        esp_rom_delay_us(1500);
-        for (int j = i + 1; j < 5; j++)
-            if (!gpio_get_level(P[j]) && n < (int)sizeof buf - 24)
-                n += snprintf(buf + n, sizeof buf - n, "GPIO%d~GPIO%d ", P[i], P[j]);
-        gpio_set_level(P[i], 1);
-        if (i > 0) gpio_set_direction(P[i], GPIO_MODE_INPUT);
-        esp_rom_delay_us(1500);
-    }
-    gpio_set_level(PIN_DPAD_COM, s_com_released ? 1 : 0);
-    if (strcmp(buf, last)) { strcpy(last, buf); ESP_LOGI("dpadscan", "connected: %s", n ? buf : "(none)"); }
-}
-#endif
-
 static void poll_switches(void)
 {
     int64_t now = esp_timer_get_time();
@@ -367,9 +334,6 @@ static void poll_switches(void)
             if (s->down) on_held(s, now);
         }
     }
-#if PIN_DPAD_COM >= 0 && DPAD_SCAN_LOG
-    { static int k; if (++k >= 20) { k = 0; dpad_scan(); } }
-#endif
 #if PIN_DPAD_COM >= 0
     s_com_released = !s_com_released;
     gpio_set_level(PIN_DPAD_COM, s_com_released ? 1 : 0);
