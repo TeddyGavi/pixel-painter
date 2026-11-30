@@ -978,8 +978,10 @@ def clearances(G):
         gap = g("dp_fl_Z0") - g("panel_t")
         r = g("dp_fl_r")
         rise = lambda a: r * math.sin(a) - (Zp - g("panel_t")) * (1 - math.cos(a))
-        add("D: flange gap - rise at actuation", gap - rise(a_act), 0.1, 0.3, "flange is the over-travel stop")
-        add("D: flange stops tilt before +2 deg overtravel", rise(a_max) - gap, 0.0)
+        add("D: flange gap - rise at actuation", gap - rise(a_act), 0.1, 0.8,
+            "2026-11-28: 0.15 bound on the PLA build (flange hit the panel before the click); the switch's own end stop now limits tilt")
+        add("D: flange stops tilt before +2 deg overtravel", rise(a_max) - gap, 0.0,
+            note="info only since 2026-11-28: the flange is no longer the over-travel stop", warn_only=True)
         add("D: flange gap vs centre push travel", gap - g("skqu_push"), 0.2)
         add("D: cross side shift at front face vs clearance", g("dp_clr") - g("dp_lat_front"), 0.0,
             note=f"shift {g('dp_lat_front'):.2f} at actuation vs dp_clr {g('dp_clr')} (TBV pivot)", warn_only=True)

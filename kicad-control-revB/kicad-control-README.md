@@ -52,7 +52,8 @@ Coordinates are front view in mm. The top side faces the front panel. KiCad Y = 
 
 | Ref | Part | Position | Side | Notes |
 |---|---|---|---|---|
-| J1 | AWHW-34G-0202-T 2x17 shrouded header | pin 1 at (-2.07, -9.23). Odd row at Y -9.23, even row at Y -11.77, centre (18.25, -10.5) | **bottom** | Pins run along +X. Same pin numbering as Waveshare J8 |
+| J1 (D rev B5) | Hirose FH12-16S-0.5SH(55) FPC connector, 16-way 0.5 mm (LCSC C596731, **JLC-assembled**) | centre (34.0, -11.45) (KiCad 134.0, 71.45); pins 1..16 at X 30.25..37.75, pin 1 at the lowest X | **bottom** | Slot/latch at the PCB top edge, cable exits toward the top of the device. Pin order: see the rev B5 note at the top. The only SMD part on the board |
+| J1 (J, parked) | AWHW-34G-0202-T 2x17 shrouded header | pin 1 at (-2.07, -9.23). Odd row at Y -9.23, even row at Y -11.77, centre (18.25, -10.5) | **bottom** | Pins run along +X. Same pin numbering as Waveshare J8 |
 | JS1 (J) | THB001P | (5.0, -34.0), rotated 90 deg so the body is 17 (X) x 21 (Y), the envelope the case assumes | top | **Provisional footprint, see TBV 1** |
 | SW3 (D) | SKQUCAA010 | (5.0, -34.0) | top | |
 | ENC1 | PEC11R-4215F-S0024 | shaft at (31.5, -34.0) | top | A-C-B row at the bottom, switch pins at the top |
@@ -69,11 +70,13 @@ Coordinates are front view in mm. The top side faces the front panel. KiCad Y = 
    - The case also fixes the H3 boss (dia 5.6) at (18.25, -25.0).
    - That leaves Y -12.6 to -21.9 at X 18.25. This is less than the 12 mm B3F-4055 body, and the B3F-4055 pins (Y -11.5) would land on the J1 even row.
    - The MENU cap hole in the front shell moves from Y -14 to Y -18.1. The cap is 6 mm square and the plunger is 2.2 mm below the panel inner face.
-   - The B3F-1000 pin-1 row (Y -15.85, pad edge -14.85) sits 0.1 mm inside the shroud footprint (shroud edge -14.95). Trim the MENU leads flush on the bottom side before fitting J1.
+   - The B3F-1000 pin-1 row (Y -15.85, pad edge -14.85) sits 0.1 mm inside the shroud footprint (shroud edge -14.95). Trim the MENU leads flush on the bottom side before fitting J1. (D rev B5: no shroud, but still trim flush for the FFC fold.)
 2. **SIDE actuator centre is at Y -23.0, not -24.0.** At -24.0 the switch body would overlap the encoder body by 0.45 mm. At -23.0 the bodies are 0.55 mm apart (Fab check). The courtyards still overlap by 2.0 mm at the encoder's conservative rectangular courtyard; this is waived.
-3. **J1 shroud.** At 50.8 x 8.9 mm the AWHW-34 shroud is longer than the 49.5 mm PCB. Its courtyard (51.84 long) sits outside the outline on the left, right and top (waived). The case-revB note assumes exactly this envelope. The pad pattern is identical to a plain 2x17 pin header if the shroud ever has to go.
+3. **J1 shroud (J only; D rev B5 uses the FH12 and has no shroud).** At 50.8 x 8.9 mm the AWHW-34 shroud is longer than the 49.5 mm PCB. Its courtyard (51.84 long) sits outside the outline on the left, right and top (waived). The case-revB note assumes exactly this envelope. The pad pattern is identical to a plain 2x17 pin header if the shroud ever has to go.
 
 ## Pin tables (J8 = Waveshare V2 header, J1 pin n = J8 pin n)
+
+> These tables describe the 2x17 J1 (variant J, and D before rev B5). For D rev B5 the J8 pin is reached through the adapter and FFC: use the FFC pin order in the rev B5 note at the top. Rows 4/33, 10 and 31 now live on the adapter.
 
 | J8 pin | ESP32 | Variant J net | Variant D net |
 |---|---|---|---|
@@ -120,41 +123,49 @@ Owned stock: PEC11R x5, B3F-4055 x4, B3F-1000 x4, PTS645VL31 x10, 10k x25, C317 
 
 | Item | MPN | J qty | D qty | Covered by owned stock (both boards) | To buy (both boards) |
 |---|---|---|---|---|---|
-| 2x17 shrouded header | Assmann AWHW-34G-0202-T | 1 | 1 | 0 | **2** |
+| J1 FPC connector (D rev B5, JLC-assembled) | Hirose FH12-16S-0.5SH(55), LCSC C596731 | - | 1 | 0 | 0 (JLC PCBA) |
+| 2x17 shrouded header (J only) | Assmann AWHW-34G-0202-T | 1 | - | 0 | 1 (J parked) |
 | Encoder | Bourns PEC11R-4215F-S0024 | 1 | 1 | 2 of 5 | 0 |
 | MENU switch | Omron B3F-1000 | 1 | 1 | 2 of 4 | 0 |
 | SIDE switch | C&K PTS645VL31-2 LFS | 1 | 1 | 2 of 10 | 0 |
 | Thumbstick | C&K THB001P (Mouser 611-THB001P) | 1 | - | 0 | **1** (+1 spare suggested) |
 | 5-way switch | Alps SKQUCAA010 / Adafruit 504 | - | 1 | 0 | **1** (+1 spare, EOL) |
 | 10k 1% 0.25 W axial | YAGEO MFR-25FRF52-10K or equivalent | 8 | 12 | 20 of 25 | 0 |
-| R13 2.2k 1% 1206 SMD (D only, bottom) | YAGEO RC1206FR-072K2L | 0 | 1 | 0 | 1 (+spares) |
-| R14 4.7k 1% 1206 SMD (D only, bottom) | YAGEO RC1206FR-074K7L | 0 | 1 | 0 | 1 (+spares) |
 | 10 nF 50 V X7R radial, 5.08 mm leads | KEMET C317C103K5R5TA | 8 | 10 | 10 of 10 | **8** (+2 spare) |
 | Knob (off-board) | Kilo OEJNI-75-4-7 | 1 | 1 | 0 | 2 |
-| 34-way IDC ribbon, F/F | Assmann H3DDS-3406G (replaces discontinued H3DDH) | 1 | 1 | 0 | 1-2 (one per assembled device) |
+| FFC link (D rev B5) | GCT 05-16-A-0030-A-4-06-4-T, 16-way 0.5 mm, 30 mm, **same-side** | - | 1 | 0 | **3** (FH12 ~20 mating cycles; spares for creases) |
+| J8 adapter rev A (D rev B5) | `kicad-adapter-J8/`, JLC-assembled (J2 FH12-16S, R1 2.2k, R2 4.7k 0603) + 2x17 male header (hand-soldered) | - | 1 | 0 | 1 header per adapter |
+| 34-way IDC ribbon, F/F (J only) | Assmann H3DDS-3406G | 1 | - | 0 | not used: J8 is female |
 | M2 screws | M2x14 SHCS (H1, H2), M2x6 SHCS (H3) | 2 + 1 | 2 + 1 | 0 | per case BOM |
+| Encoder nut + washer | M7 x 0.75 hex nut (≤ 2.5 thick, 10 A/F design), washer Ø12 x 0.5 | 1 | 1 | 0 | 1 if not supplied with the PEC11R |
 
 The 4 owned B3F-4055 are no longer used (see deviation 1).
 
+Rev B5 (2026-11-19) removed R13/R14 (USB sense moved to the J8 adapter as R1/R2) and replaced the AWHW header + IDC ribbon with the FH12 + FFC + J8 adapter, because the Waveshare J8 is a female socket.
+
 ## Assembly order (per board)
 
-0. **D only: SMD first.** Solder R13 (2.2k) and R14 (4.7k), the two 1206 resistors on the bottom under the encoder area, before any THT part (they sit 0.67 mm from the ENC1 S1/S2 joints).
-1. **Bottom-side passives first** (R*, C*): insert from the bottom and solder on the top.
+> Updated 2026-11-27 for **D rev B5**. In B5 the only SMD part, J1 (FH12-16S), is fitted by JLC on the bottom side at the top edge. R13/R14 and the AWHW header are gone: the USB-sense resistors are on the J8 adapter. Variant J (parked) still uses the AWHW header in step 7.
+
+1. **Bottom-side passives first** (D: R1–R12 10k, C1–C10 C317): insert from the bottom and solder on the top.
    - Trim the leads to 1.0 mm or less on the top side.
    - D only: anything under the cross cap must stay at 1.5 mm or less above the top face. The cross area is drawn on Dwgs.User.
    - Stand the C317s upright, body flush to the board (do not bend them over). Their height (up to about 6.6 mm) is fine on the bottom.
+   - Fit **all** of R8–R12 (D-pad pull-ups). Only the interim Freenove bench sheet leaves them off.
+   - Keep the iron and flux away from J1 (bottom side, top edge): no solder or flux in its slot, and don't lean on the latch.
 2. Top-side low parts: TP1/TP2 are bare pads, so nothing to fit.
-3. MENU SW1 (B3F-1000). Trim its bottom-side leads flush, because they sit under the J1 shroud edge.
+3. MENU SW1 (B3F-1000). Trim its bottom-side leads flush: the FFC Z-fold runs past the bottom face near the top edge.
 4. SIDE SW2. Push it against the board so the actuator tip ends at X 43.20.
-5. Cursor control: JS1 THB001P (J) or SW3 SKQUCAA010 (D, snap-in).
+5. Cursor control: SW3 SKQUCAA010 (D, snap-in) or JS1 THB001P (J).
 6. ENC1 PEC11R. Solder the lugs too, since they carry GND.
-7. J1 header last, on the bottom side, key notch toward the PCB top edge (+Y). Solder it on the top side.
-8. Tests:
-   - 3V3 to GND resistance is not a short.
-   - Each switch line reads about 10k to 3V3, and 0 ohm when pressed.
-   - Stick wipers read 0-10k across their travel.
-   - Check the ribbon with pin 1 to pin 1 continuity before connecting it to the Waveshare.
-   - D only (USB sense): J1-31 to GND reads about 6.9k (R13 + R14); J1-10 to GND reads about 4.7k; **J1-31 to J1-30 / J1-32 (3V3) must read open** before the first connection.
+7. J only: J1 AWHW header last, on the bottom side, key notch toward the PCB top edge (+Y). Solder it on the top side. (D: nothing to do, J1 is JLC-assembled.)
+8. Tests (before the FFC goes in):
+   - TP2 (3V3) to TP1 (GND) is not a short.
+   - Each switch line reads about 10k to 3V3, and 0 ohm when pressed. Measure at the switch pins, not on the 0.5 mm FH12 pads.
+   - J only: stick wipers read 0-10k across their travel.
+   - USB sense is now tested on the J8 adapter (see `case-revB1/README.md` section 5, "Before you start").
+
+The FFC and the J8 adapter are fitted during case assembly: `case-revB1/README.md` section 5, steps 7–8 (J1 first, then J2, then the adapter onto J8).
 
 ## Footprints
 
@@ -173,7 +184,7 @@ The 4 owned B3F-4055 are no longer used (see deviation 1).
   - "symbol does not match library" for Conn_02x17 (generated from the KiCad generator rules) and for MountingHole and SW_Push (converted from KiCad 9).
 - **Before DRC:** press **B** to fill the zones. The GND zones are saved unfilled; every net is already connected by tracks.
 - **DRC: expected and acceptable**
-  - J1 courtyard and B.SilkS outside the board edge (shroud overhang, deviation 3).
+  - J only: J1 courtyard and B.SilkS outside the board edge (shroud overhang, deviation 3). D rev B5: the FH12 sits flush with the top edge by design.
   - Courtyard overlap ENC1/SW2 (bodies 0.55 mm apart).
   - ENC1 courtyard corner inside the H2 keep-out circle. Its body is 4.4 mm from H2, which clears the 2.8 mm boss radius.
   - "Footprint differs from library" for the official footprints, which came from an older library snapshot. Do not update them blindly: re-run DRC after any update.
@@ -203,9 +214,9 @@ Gerber export in KiCad 10:
 ## Open TBVs
 
 1. **THB001P footprint hole positions (blocking for J).**
-2. SKQUCAA010: the middle-pin offset direction and the A..D direction map.
+2. SKQUCAA010: the middle-pin offset direction and the A..D direction map. **First build (2026-11-28): the footprint pin map is correct.** Measured with the switch fitted 180° rotated: COM pad 1, up pad 6, down pad 4, left pad 2, right pad 5, centre pad 3, which is the footprint map rotated 180°. Fit check: COM (the pin that connects to every other pin on some press) goes in pad 4, diagonally opposite the square pad.
 3. PEC11R lug spacing.
 4. MENU change to B3F-1000 and its new cap position (18.25, -18.1): the case needs to follow. The SIDE actuator centre at Y -23.0 also changes the case cap hole.
-5. J1 key-notch orientation versus how the ribbon is routed to the Waveshare header.
+5. J only: J1 key-notch orientation versus how the ribbon is routed to the Waveshare header. (D rev B5: replaced by the adapter's PIN1 arrow and the J8-33 key pin.)
 6. The C317 footprint name the spec suggested (C_Rect_L4.0mm_W2.5mm_P5.00mm) does not exist. C_Disc_D5.0mm_W2.5mm_P5.00mm is used instead.
 7. Encoder body height of 6.5 mm (sets the PCB Z) and the THB001P stick height (19.45 mm, so about 10.9 mm protrudes above the front face).
