@@ -65,6 +65,16 @@ static void serial_task(void *arg);
 #define REPEAT_MS         120
 #define PWR_HOLD_MS       1500  // PWR held this long: shut down
 
+// D-pad with its COM on a GPIO (PIN_DPAD_COM >= 0, board.h). The COM pin is open
+// drain and alternates every poll: driven LOW (contacts on the other D-pad GPIOs
+// are readable) and released (the COM pin itself reads LOW only when the contact
+// wired to GND is pressed). Each line is sampled every 2 polls (10 ms), and gets a
+// full 5 ms poll for its 10k/10nF filter to settle after each phase change.
+#ifndef PIN_DPAD_COM
+#define PIN_DPAD_COM (-1)
+#endif
+static bool s_com_released;  // COM phase: false = driven low, true = released
+
 const char *const EVENT_NAMES[EV__COUNT] = {
     "UP", "DOWN", "LEFT", "RIGHT", "CENTER", "CENTER_LONG",
     "ENC_CW", "ENC_CCW", "ENC_PRESS", "BROWSE_CW", "BROWSE_CCW", "BROWSE_END",
@@ -303,6 +313,11 @@ static void poll_switches(void)
     for (unsigned i = 0; i < N_SW; i++) {
         sw_t *s = &s_sw[i];
         bool level_down;
+#if PIN_DPAD_COM >= 0
+        // Only sample a D-pad line in the phase that can read it.
+        if ((s->kind == K_DIR || s->kind == K_CENTER) &&
+            (s->pin == PIN_DPAD_COM) != s_com_released) continue;
+#endif
         if (s->pin >= 0) level_down = gpio_get_level(s->pin) == 0 ||   // active low
                                       (s->kind == K_ENC && s_ser_enc);   // bench: serial '[' holds it
         else if (s->exio >= 0) level_down = ex >= 0 && !((ex >> s->exio) & 1); // active low
@@ -319,6 +334,10 @@ static void poll_switches(void)
             if (s->down) on_held(s, now);
         }
     }
+#if PIN_DPAD_COM >= 0
+    s_com_released = !s_com_released;
+    gpio_set_level(PIN_DPAD_COM, s_com_released ? 1 : 0);
+#endif
 }
 
 // ---- touch: drag and flick scrolling (Browse colours) ------------------------------
@@ -600,6 +619,18 @@ void input_init(void)
         };
         gpio_config(&io);
     }
+#if PIN_DPAD_COM >= 0
+    {   // D-pad COM: open drain, starts driven low (see PIN_DPAD_COM above)
+        gpio_config_t io = {
+            .pin_bit_mask = 1ULL << PIN_DPAD_COM,
+            .mode = GPIO_MODE_INPUT_OUTPUT_OD,
+            .pull_up_en = GPIO_PULLUP_ENABLE,   // external 10k also fitted
+        };
+        gpio_config(&io);
+        gpio_set_level(PIN_DPAD_COM, 0);
+        s_com_released = false;
+    }
+#endif
     // Not held at boot (USB power, or a reset): PWR presses count from the start.
     s_pwr_armed = PIN_PWR_KEY < 0 || gpio_get_level(PIN_PWR_KEY) != 0;
     ladder_init();

@@ -14,15 +14,21 @@
 #if CONFIG_IDF_TARGET_ESP32S3
 // ---- Waveshare 2.41 V2 + Rev B control board, D variant (layout-revB.md),
 //      via header J8 ----
-#define PIN_DPAD_UP     38  // J8-19
-#define PIN_DPAD_DOWN   39  // J8-21 (MTCK: no external JTAG while in use)
-// LEFT/RIGHT are deliberately crossed against the PCB net names. Alps SKQUCAA010
-// top view: B (pin 2) = LEFT, D (pin 5) = RIGHT, but control PCB Rev B wires
-// pad 2 to net NAV_RIGHT (J8-25) and pad 5 to NAV_LEFT (J8-23). Fixed here
-// rather than respinning the board (2026-11-15).
-#define PIN_DPAD_LEFT   41  // J8-25, net NAV_RIGHT = SW3 pin 2 (B, physical left)
-#define PIN_DPAD_RIGHT  40  // J8-23, net NAV_LEFT  = SW3 pin 5 (D, physical right)
-#define PIN_DPAD_CENTER 1   // J8-3
+// D-pad as built on the first device (2026-11-28): SW3 is fitted 180 deg rotated
+// against the footprint, so the switch COM sits on pad 1 (NAV_UP, GPIO38) instead
+// of pad 4 (GND). Measured contact -> pad: up 6, down 4 (GND), left 2, right 5,
+// centre 3. GPIO38 is driven as COM (open drain, alternating every poll, input.c):
+//   COM low      -> up/left/right/centre read on their own GPIOs
+//   COM released -> DOWN reads on GPIO38 itself (its contact goes to GND, pad 4)
+// For a board with SW3 fitted as designed (COM in pad 4), delete PIN_DPAD_COM
+// and set UP 38, DOWN 39, LEFT 41, RIGHT 40, CENTER 1 (LEFT/RIGHT cross the PCB
+// net names: SKQU B = pad 2 = physical left).
+#define PIN_DPAD_COM    38  // J8-19, pad 1: switch COM
+#define PIN_DPAD_UP     1   // J8-3,  pad 6
+#define PIN_DPAD_DOWN   38  // = PIN_DPAD_COM, read while COM is released (pad 4 = GND)
+#define PIN_DPAD_LEFT   41  // J8-25, pad 2
+#define PIN_DPAD_RIGHT  40  // J8-23, pad 5
+#define PIN_DPAD_CENTER 39  // J8-21, pad 3 (MTCK: no external JTAG while in use)
 #define PIN_ENC_A       7   // J8-13
 #define PIN_ENC_B       8   // J8-15
 #define PIN_ENC_SW      42  // J8-24

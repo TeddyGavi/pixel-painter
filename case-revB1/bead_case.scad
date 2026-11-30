@@ -249,14 +249,14 @@ skqu_collar_h   = 5.8;   // Alps: top of the round collar, where the square stem
 skqu_collar_d   = 7.0;   // user caliper 2026-11-15: raised metal collar Dia 7.0 (black plastic ring 6.0 across flats, ~6.2 diagonal); sizes the cap-rear relief
 skqu_top_h      = 10.0;  // Alps: stem top
 skqu_stem_w     = 3.2;   // Alps: square stem 3.2 x 3.2
-skqu_stem_trim  = 0;     // optional: mm cut off the stem top before fitting the cap (lowers the cap)
+skqu_stem_trim  = 0;     // optional: mm cut off the stem top before fitting the cap (lowers the cap). First build: stem cut 1.0 but shimmed back to full height (user keeps the original cap height)
 skqu_dir_travel = 0.4;   // Alps: 4-direction travel, measured 2.9 below the stem top
 skqu_meas_below = 2.9;
 skqu_pivot_h    = 1.23;  // Alps: centre of stem rotation
 skqu_push       = 0.2;   // Alps: centre-push travel (user: clicks well under 1 mm)
 dp_span         = 23.2;  // cross tip to tip   } opening stays 24.6 x 8.6 with the larger clearance
 dp_arm          = 7.2;   // arm width          }
-dp_clr          = 0.7;   // opening clearance per side (side shift at the face is about 0.5 at actuation)
+dp_clr          = 1.0;   // opening clearance per side (side shift at the face is about 0.5 at actuation). 0.7 -> 1.0 2026-11-28: PLA build rubbed; 1.0 is the max before the left-face skin < 1.0
 dp_skin         = 0.8;   // cap material in front of the stem top
 dp_lip          = 1.9;   // flange beyond the cross outline (1.2 over the panel; tilt over-travel stop)
 dp_fl_t         = 0.8;
@@ -264,7 +264,7 @@ dp_fl_rin       = 7.6;   // flange ring starts outside the switch body corners (
 dp_sock_fit     = 0.1;   // square socket over the stem: 3.3 square, press fit + a drop of glue
 dp_relief       = 0.8;   // cap rear stops this far in front of the collar top (tilt + push + margin)
 dp_relief_clr   = 0.5;   // radial clearance of the collar relief
-dp_stop_margin  = 0.15;  // flange touches the panel this much after the switch actuates
+dp_stop_margin  = 0.7;   // flange-to-panel gap left at the switch click. Was 0.15 (flange as over-travel stop); on the PLA build 2026-11-28 the flange hit the panel before the click. Now 0.7: the switch's own end stop limits tilt
 dp_over_deg     = 2.0;   // tilt allowed past actuation for the checks
 
 /* [13. Shell joint, inserts, screws] */
